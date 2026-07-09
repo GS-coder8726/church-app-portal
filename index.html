@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Church App Portal</title>
+  <!-- Google Fonts: Outfit & Noto Sans JP -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+  <!-- Phosphor Icons -->
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+  <!-- Styles -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- プレミアムな背景装飾 (Mesh Gradient風) -->
+  <div class="mesh-bg">
+    <div class="bg-orb orb-1"></div>
+    <div class="bg-orb orb-2"></div>
+    <div class="bg-orb orb-3"></div>
+  </div>
+
+  <div class="app-layout" id="appLayout">
+    <!-- サイドバー (アプリ一覧) -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="brand-container">
+          <div class="brand-icon">
+            <i class="ph-fill ph-church"></i>
+          </div>
+          <span class="brand-name">Portal</span>
+        </div>
+        <button id="toggleSidebarBtn" class="toggle-btn" title="サイドバーを開閉">
+          <i class="ph ph-caret-left"></i>
+        </button>
+      </div>
+      
+      <div class="app-list" id="appList">
+        <!-- アプリボタンがJavaScriptで生成されます -->
+      </div>
+
+      <div class="sidebar-footer">
+        <button id="openAddModalBtn" class="add-btn" title="新しいアプリを追加">
+          <div class="add-icon-wrapper"><i class="ph ph-plus"></i></div>
+          <span class="btn-text">アプリ追加</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- メインコンテンツ (iframeでアプリを表示) -->
+    <main class="main-content" id="mainContent">
+      <div class="top-bar">
+        <h1 class="current-app-title" id="currentAppTitle">Home</h1>
+        <div class="top-bar-actions" id="topBarActions" style="display: none;">
+          <!-- 削除ボタン -->
+          <button id="deleteAppBtn" class="action-btn btn-danger" title="このアプリを削除">
+            <i class="ph-fill ph-trash"></i> <span>削除</span>
+          </button>
+          <!-- 全画面表示ボタン -->
+          <button id="fullscreenBtn" class="action-btn btn-outline" title="全画面表示">
+            <i class="ph-bold ph-corners-out"></i> <span>最大化</span>
+          </button>
+          <!-- 別タブで開くボタン -->
+          <button id="openInNewTabBtn" class="action-btn btn-primary" title="別タブで開く">
+            <i class="ph-bold ph-arrow-square-out"></i> <span>別タブで開く</span>
+          </button>
+        </div>
+      </div>
+      
+      <div class="iframe-container" id="iframeContainer">
+        <!-- 初期表示用のウェルカム画面 -->
+        <div class="welcome-screen" id="welcomeScreen">
+          <div class="welcome-glass">
+            <i class="ph-duotone ph-rocket welcome-icon"></i>
+            <h2>Welcome to Portal</h2>
+            <p>左のメニューからアプリケーションを選択して起動します。</p>
+          </div>
+        </div>
+
+        <!-- iframe表示できないアプリ用のフォールバック画面 -->
+        <div class="welcome-screen" id="externalAppScreen" style="display: none;">
+          <div class="welcome-glass">
+            <div class="warning-icon-wrapper">
+              <i class="ph-fill ph-shield-warning"></i>
+            </div>
+            <h2 id="externalAppTitle">セキュリティ保護されたアプリ</h2>
+            <p>このアプリケーションはセキュリティ設定によりポータル内での直接表示が制限されています。</p>
+            <button id="openExternalAppBtn" class="launch-btn">
+              <span>新しいタブで起動する</span>
+              <i class="ph-bold ph-arrow-right"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- iframeはここに生成されます -->
+        <iframe id="appFrame" class="app-frame" style="display: none;" allow="fullscreen; clipboard-read; clipboard-write; camera; microphone"></iframe>
+      </div>
+    </main>
+  </div>
+
+  <!-- アプリ追加用モーダル (非表示) -->
+  <div class="modal-overlay" id="addAppModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>新しいアプリの登録</h2>
+        <button class="icon-btn close-modal" id="closeAddModalBtn">
+          <i class="ph ph-x"></i>
+        </button>
+      </div>
+      <form id="addAppForm" class="modal-form">
+        <div class="form-group">
+          <label for="appName">アプリケーション名 <span class="required">*</span></label>
+          <input type="text" id="appName" placeholder="例：せいしょえほん" required>
+        </div>
+        <div class="form-group">
+          <label for="appUrl">URL（リンク先） <span class="required">*</span></label>
+          <input type="url" id="appUrl" placeholder="https://..." required>
+        </div>
+        <div class="form-group">
+          <label>テーマカラー</label>
+          <div class="color-options" id="colorOptions">
+            <label class="color-option" style="--theme-color: #3b82f6;">
+              <input type="radio" name="appColor" value="#3b82f6" checked>
+              <span class="color-circle"></span>
+            </label>
+            <label class="color-option" style="--theme-color: #10b981;">
+              <input type="radio" name="appColor" value="#10b981">
+              <span class="color-circle"></span>
+            </label>
+            <label class="color-option" style="--theme-color: #8b5cf6;">
+              <input type="radio" name="appColor" value="#8b5cf6">
+              <span class="color-circle"></span>
+            </label>
+            <label class="color-option" style="--theme-color: #f59e0b;">
+              <input type="radio" name="appColor" value="#f59e0b">
+              <span class="color-circle"></span>
+            </label>
+            <label class="color-option" style="--theme-color: #f43f5e;">
+              <input type="radio" name="appColor" value="#f43f5e">
+              <span class="color-circle"></span>
+            </label>
+            <label class="color-option" style="--theme-color: #0f172a;">
+              <input type="radio" name="appColor" value="#0f172a">
+              <span class="color-circle"></span>
+            </label>
+          </div>
+        </div>
+        <div class="form-actions">
+          <button type="button" class="action-btn btn-outline close-modal" id="cancelAddBtn">キャンセル</button>
+          <button type="submit" class="action-btn btn-primary">登録する</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
