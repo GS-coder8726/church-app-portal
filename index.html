@@ -4,22 +4,16 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Church App Portal</title>
-  <!-- Google Fonts: Outfit & Noto Sans JP -->
+  <!-- Google Fonts: Inter & Noto Sans JP -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
   <!-- Phosphor Icons -->
   <script src="https://unpkg.com/@phosphor-icons/web"></script>
   <!-- Styles -->
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <!-- プレミアムな背景装飾 (Mesh Gradient風) -->
-  <div class="mesh-bg">
-    <div class="bg-orb orb-1"></div>
-    <div class="bg-orb orb-2"></div>
-    <div class="bg-orb orb-3"></div>
-  </div>
 
   <div class="app-layout" id="appLayout">
     <!-- サイドバー (アプリ一覧) -->
@@ -32,7 +26,7 @@
           <span class="brand-name">Portal</span>
         </div>
         <button id="toggleSidebarBtn" class="toggle-btn" title="サイドバーを開閉">
-          <i class="ph ph-caret-left"></i>
+          <i class="ph-bold ph-sidebar-simple"></i>
         </button>
       </div>
       
@@ -42,7 +36,7 @@
 
       <div class="sidebar-footer">
         <button id="openAddModalBtn" class="add-btn" title="新しいアプリを追加">
-          <div class="add-icon-wrapper"><i class="ph ph-plus"></i></div>
+          <div class="add-icon-wrapper"><i class="ph-bold ph-plus"></i></div>
           <span class="btn-text">アプリ追加</span>
         </button>
       </div>
@@ -63,7 +57,7 @@
           </button>
           <!-- 別タブで開くボタン -->
           <button id="openInNewTabBtn" class="action-btn btn-primary" title="別タブで開く">
-            <i class="ph-bold ph-arrow-square-out"></i> <span>別タブで開く</span>
+            <i class="ph-bold ph-arrow-up-right"></i> <span>開く</span>
           </button>
         </div>
       </div>
@@ -105,7 +99,7 @@
       <div class="modal-header">
         <h2>新しいアプリの登録</h2>
         <button class="icon-btn close-modal" id="closeAddModalBtn">
-          <i class="ph ph-x"></i>
+          <i class="ph-bold ph-x"></i>
         </button>
       </div>
       <form id="addAppForm" class="modal-form">
@@ -120,28 +114,28 @@
         <div class="form-group">
           <label>テーマカラー</label>
           <div class="color-options" id="colorOptions">
-            <label class="color-option" style="--theme-color: #3b82f6;">
-              <input type="radio" name="appColor" value="#3b82f6" checked>
+            <label class="color-option" style="--theme-color: #0071e3;">
+              <input type="radio" name="appColor" value="#0071e3" checked>
               <span class="color-circle"></span>
             </label>
-            <label class="color-option" style="--theme-color: #10b981;">
-              <input type="radio" name="appColor" value="#10b981">
+            <label class="color-option" style="--theme-color: #34c759;">
+              <input type="radio" name="appColor" value="#34c759">
               <span class="color-circle"></span>
             </label>
-            <label class="color-option" style="--theme-color: #8b5cf6;">
-              <input type="radio" name="appColor" value="#8b5cf6">
+            <label class="color-option" style="--theme-color: #5856d6;">
+              <input type="radio" name="appColor" value="#5856d6">
               <span class="color-circle"></span>
             </label>
-            <label class="color-option" style="--theme-color: #f59e0b;">
-              <input type="radio" name="appColor" value="#f59e0b">
+            <label class="color-option" style="--theme-color: #ff9500;">
+              <input type="radio" name="appColor" value="#ff9500">
               <span class="color-circle"></span>
             </label>
-            <label class="color-option" style="--theme-color: #f43f5e;">
-              <input type="radio" name="appColor" value="#f43f5e">
+            <label class="color-option" style="--theme-color: #ff2d55;">
+              <input type="radio" name="appColor" value="#ff2d55">
               <span class="color-circle"></span>
             </label>
-            <label class="color-option" style="--theme-color: #0f172a;">
-              <input type="radio" name="appColor" value="#0f172a">
+            <label class="color-option" style="--theme-color: #1d1d1f;">
+              <input type="radio" name="appColor" value="#1d1d1f">
               <span class="color-circle"></span>
             </label>
           </div>

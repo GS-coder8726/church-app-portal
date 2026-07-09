@@ -4,21 +4,21 @@ const defaultApps = [
     id: 'app-1',
     name: '修練会データ管理',
     url: 'https://silver-torte-f31fd0.netlify.app/',
-    color: '#3b82f6',
+    color: '#0071e3', // Apple Blue
     icon: 'ph-users-three'
   },
   {
     id: 'app-2',
     name: 'せいしょえほん',
     url: 'https://gs-coder8726.github.io/Bible-Picture-Book-App/webapp/',
-    color: '#10b981',
+    color: '#34c759', // Apple Green
     icon: 'ph-book-open-text'
   },
   {
     id: 'app-3',
     name: 'LINE面談報告',
     url: 'https://script.google.com/macros/s/AKfycbwJ5QI9ZgAHfhxxRz5mFKQQiI8SHnex6cnmy9Js3VkMPiLZAtmdC48wZOfvLOq7sCJtoA/exec',
-    color: '#8b5cf6',
+    color: '#5856d6', // Apple Purple
     icon: 'ph-chat-circle-dots'
   }
 ];
@@ -68,11 +68,20 @@ function loadApps() {
       apps = [...defaultApps];
     }
   } else {
-    // V2のデータがあれば引き継ぐ
+    // 過去データ引き継ぎ処理
     const oldApps = localStorage.getItem('churchAppsV2');
     if (oldApps) {
       try {
         apps = JSON.parse(oldApps);
+        // カラーをApple風にマッピングし直す（強制書き換え）
+        apps = apps.map(app => {
+          if(app.color === '#3b82f6' || app.color === '#0ea5e9') app.color = '#0071e3';
+          if(app.color === '#10b981') app.color = '#34c759';
+          if(app.color === '#8b5cf6') app.color = '#5856d6';
+          if(app.color === '#f59e0b') app.color = '#ff9500';
+          if(app.color === '#ef4444' || app.color === '#f43f5e') app.color = '#ff2d55';
+          return app;
+        });
       } catch (e) {
         apps = [...defaultApps];
       }
@@ -112,8 +121,8 @@ function renderSidebar() {
     btn.setAttribute('data-id', app.id);
     
     btn.innerHTML = `
-      <div class="app-icon-wrapper" style="--app-color: ${app.color || '#3b82f6'};">
-        <i class="ph ${iconClass}"></i>
+      <div class="app-icon-wrapper" style="--app-color: ${app.color || '#0071e3'};">
+        <i class="ph-bold ${iconClass}"></i>
       </div>
       <span class="app-nav-name">${escapeHTML(app.name)}</span>
     `;
@@ -130,7 +139,6 @@ function renderSidebar() {
 function isIframeBlocked(url) {
   try {
     const u = new URL(url);
-    // script.google.com の強制ブロックを解除（ユーザーがGAS側でALLOWALLに設定済みのため）
     if (u.hostname.includes('google.com') && !u.hostname.includes('youtube.com') && u.hostname !== 'script.google.com') return true;
     if (u.hostname === 'github.com') return true; 
     return false;
@@ -209,7 +217,7 @@ function setupEventListeners() {
     const name = document.getElementById('appName').value.trim();
     const url = document.getElementById('appUrl').value.trim();
     const colorRadio = document.querySelector('input[name="appColor"]:checked');
-    const color = colorRadio ? colorRadio.value : '#3b82f6';
+    const color = colorRadio ? colorRadio.value : '#0071e3';
 
     if (!name || !url) return;
 
