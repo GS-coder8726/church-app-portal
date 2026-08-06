@@ -45,11 +45,13 @@
     <!-- メインコンテンツ (iframeでアプリを表示) -->
     <main class="main-content" id="mainContent">
       <div class="top-bar">
-        <h1 class="current-app-title" id="currentAppTitle">Home</h1>
+        <div class="current-app-info">
+          <h1 class="current-app-title" id="currentAppTitle">Home</h1>
+        </div>
         <div class="top-bar-actions" id="topBarActions" style="display: none;">
-          <!-- 削除ボタン -->
-          <button id="deleteAppBtn" class="action-btn btn-danger" title="このアプリを削除">
-            <i class="ph-fill ph-trash"></i> <span>削除</span>
+          <!-- 編集ボタン（設定） -->
+          <button id="editAppBtn" class="action-btn btn-outline" title="アプリの設定・編集">
+            <i class="ph-bold ph-pencil-simple"></i> <span>編集</span>
           </button>
           <!-- 全画面表示ボタン -->
           <button id="fullscreenBtn" class="action-btn btn-outline" title="全画面表示">
@@ -143,6 +145,67 @@
         <div class="form-actions">
           <button type="button" class="action-btn btn-outline close-modal" id="cancelAddBtn">キャンセル</button>
           <button type="submit" class="action-btn btn-primary">登録する</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- アプリ編集・削除用モーダル (非表示) -->
+  <div class="modal-overlay" id="editAppModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>アプリの編集</h2>
+        <button class="icon-btn close-modal" id="closeEditModalBtn">
+          <i class="ph-bold ph-x"></i>
+        </button>
+      </div>
+      <form id="editAppForm" class="modal-form">
+        <div class="form-group">
+          <label for="editAppName">アプリケーション名 <span class="required">*</span></label>
+          <input type="text" id="editAppName" required>
+        </div>
+        <div class="form-group">
+          <label for="editAppUrl">URL（リンク先） <span class="required">*</span></label>
+          <input type="url" id="editAppUrl" required>
+        </div>
+        <div class="form-group">
+          <label>テーマカラー</label>
+          <div class="color-options" id="editColorOptions">
+            <label class="color-option" style="--theme-color: #0071e3;">
+              <input type="radio" name="editAppColor" value="#0071e3">
+              <span class="color-circle"></span>
+            </label>
+            <label class="color-option" style="--theme-color: #34c759;">
+              <input type="radio" name="editAppColor" value="#34c759">
+              <span class="color-circle"></span>
+            </label>
+            <label class="color-option" style="--theme-color: #5856d6;">
+              <input type="radio" name="editAppColor" value="#5856d6">
+              <span class="color-circle"></span>
+            </label>
+            <label class="color-option" style="--theme-color: #ff9500;">
+              <input type="radio" name="editAppColor" value="#ff9500">
+              <span class="color-circle"></span>
+            </label>
+            <label class="color-option" style="--theme-color: #ff2d55;">
+              <input type="radio" name="editAppColor" value="#ff2d55">
+              <span class="color-circle"></span>
+            </label>
+            <label class="color-option" style="--theme-color: #1d1d1f;">
+              <input type="radio" name="editAppColor" value="#1d1d1f">
+              <span class="color-circle"></span>
+            </label>
+          </div>
+        </div>
+        
+        <div class="form-actions edit-form-actions">
+          <button type="button" class="action-btn btn-danger-text" id="deleteAppBtn" title="アプリを削除">
+            <i class="ph-bold ph-trash"></i> 削除
+          </button>
+          <div class="right-actions">
+            <button type="button" class="action-btn btn-outline close-modal" id="cancelEditBtn">キャンセル</button>
+            <button type="submit" class="action-btn btn-primary">保存する</button>
+          </div>
         </div>
       </form>
     </div>

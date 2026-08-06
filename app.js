@@ -42,13 +42,21 @@ const openExternalAppBtn = document.getElementById('openExternalAppBtn');
 
 const openInNewTabBtn = document.getElementById('openInNewTabBtn');
 const fullscreenBtn = document.getElementById('fullscreenBtn');
-const deleteAppBtn = document.getElementById('deleteAppBtn');
+const editAppBtn = document.getElementById('editAppBtn');
 
 const addAppModal = document.getElementById('addAppModal');
 const openAddModalBtn = document.getElementById('openAddModalBtn');
 const closeAddModalBtn = document.getElementById('closeAddModalBtn');
 const cancelAddBtn = document.getElementById('cancelAddBtn');
 const addAppForm = document.getElementById('addAppForm');
+
+// 編集・削除関連
+const editAppModal = document.getElementById('editAppModal');
+const closeEditModalBtn = document.getElementById('closeEditModalBtn');
+const cancelEditBtn = document.getElementById('cancelEditBtn');
+const editAppForm = document.getElementById('editAppForm');
+const deleteAppBtn = document.getElementById('deleteAppBtn');
+
 const mainContent = document.getElementById('mainContent');
 
 // --- 初期化 ---
@@ -73,7 +81,7 @@ function loadApps() {
     if (oldApps) {
       try {
         apps = JSON.parse(oldApps);
-        // カラーをApple風にマッピングし直す（強制書き換え）
+        // カラーをApple風にマッピングし直す
         apps = apps.map(app => {
           if(app.color === '#3b82f6' || app.color === '#0ea5e9') app.color = '#0071e3';
           if(app.color === '#10b981') app.color = '#34c759';
@@ -195,21 +203,21 @@ function setupEventListeners() {
   // サイドバートグル
   toggleSidebarBtn.addEventListener('click', toggleSidebar);
 
-  // アプリ追加モーダル
+  // --- アプリ追加モーダル ---
   openAddModalBtn.addEventListener('click', () => {
     addAppModal.classList.add('active');
     document.getElementById('appName').focus();
   });
 
-  const closeModal = () => {
+  const closeAddModal = () => {
     addAppModal.classList.remove('active');
     addAppForm.reset();
   };
 
-  closeAddModalBtn.addEventListener('click', closeModal);
-  cancelAddBtn.addEventListener('click', closeModal);
+  closeAddModalBtn.addEventListener('click', closeAddModal);
+  cancelAddBtn.addEventListener('click', closeAddModal);
   addAppModal.addEventListener('click', (e) => {
-    if (e.target === addAppModal) closeModal();
+    if (e.target === addAppModal) closeAddModal();
   });
 
   addAppForm.addEventListener('submit', (e) => {
@@ -232,12 +240,77 @@ function setupEventListeners() {
     apps.push(newApp);
     saveApps();
     renderSidebar();
-    closeModal();
+    closeAddModal();
     
     openApp(newApp);
   });
 
-  // 削除ボタン
+  // --- アプリ編集モーダル ---
+  editAppBtn.addEventListener('click', () => {
+    if (!activeAppId) return;
+    const app = apps.find(a => a.id === activeAppId);
+    if (!app) return;
+
+    // フォームに現在の値をセット
+    document.getElementById('editAppName').value = app.name;
+    document.getElementById('editAppUrl').value = app.url;
+    
+    // カラーラジオボタンのセット
+    const colorRadios = document.querySelectorAll('input[name="editAppColor"]');
+    let colorFound = false;
+    colorRadios.forEach(radio => {
+      if (radio.value === app.color) {
+        radio.checked = true;
+        colorFound = true;
+      }
+    });
+    // もし既存色がリストに無い場合は先頭を選択
+    if(!colorFound && colorRadios.length > 0) {
+      colorRadios[0].checked = true;
+    }
+
+    editAppModal.classList.add('active');
+    document.getElementById('editAppName').focus();
+  });
+
+  const closeEditModal = () => {
+    editAppModal.classList.remove('active');
+    editAppForm.reset();
+  };
+
+  closeEditModalBtn.addEventListener('click', closeEditModal);
+  cancelEditBtn.addEventListener('click', closeEditModal);
+  editAppModal.addEventListener('click', (e) => {
+    if (e.target === editAppModal) closeEditModal();
+  });
+
+  editAppForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (!activeAppId) return;
+
+    const name = document.getElementById('editAppName').value.trim();
+    const url = document.getElementById('editAppUrl').value.trim();
+    const colorRadio = document.querySelector('input[name="editAppColor"]:checked');
+    const color = colorRadio ? colorRadio.value : '#0071e3';
+
+    if (!name || !url) return;
+
+    const index = apps.findIndex(a => a.id === activeAppId);
+    if (index !== -1) {
+      apps[index].name = name;
+      apps[index].url = url;
+      apps[index].color = color;
+      
+      saveApps();
+      renderSidebar();
+      closeEditModal();
+      
+      // 開いているアプリをリロード
+      openApp(apps[index]);
+    }
+  });
+
+  // 削除ボタン (編集モーダル内)
   deleteAppBtn.addEventListener('click', () => {
     if (!activeAppId) return;
     
@@ -249,10 +322,11 @@ function setupEventListeners() {
       saveApps();
       showWelcome();
       renderSidebar();
+      closeEditModal();
     }
   });
 
-  // 全画面表示ボタン
+  // --- 全画面表示ボタン ---
   fullscreenBtn.addEventListener('click', () => {
     if (!document.fullscreenElement) {
       if (mainContent.requestFullscreen) {

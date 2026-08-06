@@ -536,7 +536,41 @@ body {
   transform: scale(1.1); box-shadow: 0 0 0 2px white, 0 0 0 3px var(--theme-color);
 }
 
-.form-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 8px; }
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 10px;
+}
+
+.edit-form-actions {
+  display: flex;
+  justify-content: space-between; /* 削除ボタンを左、保存を右に配置 */
+  align-items: center;
+}
+
+.right-actions {
+  display: flex;
+  gap: 12px;
+}
+
+.btn-danger-text {
+  background: transparent;
+  color: var(--system-red);
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  font-size: 0.9rem;
+  font-weight: 500;
+  border: 1px solid transparent;
+}
+
+.btn-danger-text:hover {
+  background: rgba(255, 59, 48, 0.1);
+}
+
+.btn-danger-text i {
+  margin-right: 4px;
+}
 
 /* スマホ対応 */
 @media (max-width: 768px) {
