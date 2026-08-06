@@ -224,8 +224,12 @@ function setupEventListeners() {
     e.preventDefault();
     const name = document.getElementById('appName').value.trim();
     const url = document.getElementById('appUrl').value.trim();
+    
     const colorRadio = document.querySelector('input[name="appColor"]:checked');
     const color = colorRadio ? colorRadio.value : '#0071e3';
+
+    const iconRadio = document.querySelector('input[name="appIcon"]:checked');
+    const icon = iconRadio ? iconRadio.value : 'ph-star';
 
     if (!name || !url) return;
 
@@ -234,7 +238,7 @@ function setupEventListeners() {
       name,
       url,
       color,
-      icon: 'ph-star'
+      icon
     };
 
     apps.push(newApp);
@@ -264,10 +268,18 @@ function setupEventListeners() {
         colorFound = true;
       }
     });
-    // もし既存色がリストに無い場合は先頭を選択
-    if(!colorFound && colorRadios.length > 0) {
-      colorRadios[0].checked = true;
-    }
+    if(!colorFound && colorRadios.length > 0) colorRadios[0].checked = true;
+
+    // アイコンラジオボタンのセット
+    const iconRadios = document.querySelectorAll('input[name="editAppIcon"]');
+    let iconFound = false;
+    iconRadios.forEach(radio => {
+      if (radio.value === app.icon) {
+        radio.checked = true;
+        iconFound = true;
+      }
+    });
+    if(!iconFound && iconRadios.length > 0) iconRadios[0].checked = true;
 
     editAppModal.classList.add('active');
     document.getElementById('editAppName').focus();
@@ -290,8 +302,13 @@ function setupEventListeners() {
 
     const name = document.getElementById('editAppName').value.trim();
     const url = document.getElementById('editAppUrl').value.trim();
+    
     const colorRadio = document.querySelector('input[name="editAppColor"]:checked');
     const color = colorRadio ? colorRadio.value : '#0071e3';
+
+    const iconRadio = document.querySelector('input[name="editAppIcon"]:checked');
+    const icon = iconRadio ? iconRadio.value : 'ph-star';
+
 
     if (!name || !url) return;
 
@@ -300,6 +317,7 @@ function setupEventListeners() {
       apps[index].name = name;
       apps[index].url = url;
       apps[index].color = color;
+      apps[index].icon = icon;
       
       saveApps();
       renderSidebar();

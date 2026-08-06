@@ -97,7 +97,7 @@
 
   <!-- アプリ追加用モーダル (非表示) -->
   <div class="modal-overlay" id="addAppModal">
-    <div class="modal">
+    <div class="modal modal-large">
       <div class="modal-header">
         <h2>新しいアプリの登録</h2>
         <button class="icon-btn close-modal" id="closeAddModalBtn">
@@ -113,33 +113,42 @@
           <label for="appUrl">URL（リンク先） <span class="required">*</span></label>
           <input type="url" id="appUrl" placeholder="https://..." required>
         </div>
+        
+        <div class="form-group">
+          <label>アイコン</label>
+          <div class="icon-options" id="addIconOptions">
+            <!-- JSで動的に追加するか、ここでハードコード -->
+            <label class="icon-option"><input type="radio" name="appIcon" value="ph-star" checked><i class="ph-bold ph-star"></i></label>
+            <label class="icon-option"><input type="radio" name="appIcon" value="ph-users-three"><i class="ph-bold ph-users-three"></i></label>
+            <label class="icon-option"><input type="radio" name="appIcon" value="ph-book-open-text"><i class="ph-bold ph-book-open-text"></i></label>
+            <label class="icon-option"><input type="radio" name="appIcon" value="ph-chat-circle-dots"><i class="ph-bold ph-chat-circle-dots"></i></label>
+            <label class="icon-option"><input type="radio" name="appIcon" value="ph-calendar-blank"><i class="ph-bold ph-calendar-blank"></i></label>
+            <label class="icon-option"><input type="radio" name="appIcon" value="ph-video-camera"><i class="ph-bold ph-video-camera"></i></label>
+            <label class="icon-option"><input type="radio" name="appIcon" value="ph-music-note"><i class="ph-bold ph-music-note"></i></label>
+            <label class="icon-option"><input type="radio" name="appIcon" value="ph-church"><i class="ph-bold ph-church"></i></label>
+            <label class="icon-option"><input type="radio" name="appIcon" value="ph-heart"><i class="ph-bold ph-heart"></i></label>
+            <label class="icon-option"><input type="radio" name="appIcon" value="ph-globe"><i class="ph-bold ph-globe"></i></label>
+            <label class="icon-option"><input type="radio" name="appIcon" value="ph-link"><i class="ph-bold ph-link"></i></label>
+            <label class="icon-option"><input type="radio" name="appIcon" value="ph-app-window"><i class="ph-bold ph-app-window"></i></label>
+          </div>
+        </div>
+
         <div class="form-group">
           <label>テーマカラー</label>
           <div class="color-options" id="colorOptions">
-            <label class="color-option" style="--theme-color: #0071e3;">
-              <input type="radio" name="appColor" value="#0071e3" checked>
-              <span class="color-circle"></span>
-            </label>
-            <label class="color-option" style="--theme-color: #34c759;">
-              <input type="radio" name="appColor" value="#34c759">
-              <span class="color-circle"></span>
-            </label>
-            <label class="color-option" style="--theme-color: #5856d6;">
-              <input type="radio" name="appColor" value="#5856d6">
-              <span class="color-circle"></span>
-            </label>
-            <label class="color-option" style="--theme-color: #ff9500;">
-              <input type="radio" name="appColor" value="#ff9500">
-              <span class="color-circle"></span>
-            </label>
-            <label class="color-option" style="--theme-color: #ff2d55;">
-              <input type="radio" name="appColor" value="#ff2d55">
-              <span class="color-circle"></span>
-            </label>
-            <label class="color-option" style="--theme-color: #1d1d1f;">
-              <input type="radio" name="appColor" value="#1d1d1f">
-              <span class="color-circle"></span>
-            </label>
+            <label class="color-option" style="--theme-color: #0071e3;"><input type="radio" name="appColor" value="#0071e3" checked><span class="color-circle"></span></label>
+            <label class="color-option" style="--theme-color: #5ac8fa;"><input type="radio" name="appColor" value="#5ac8fa"><span class="color-circle"></span></label>
+            <label class="color-option" style="--theme-color: #34c759;"><input type="radio" name="appColor" value="#34c759"><span class="color-circle"></span></label>
+            <label class="color-option" style="--theme-color: #30b0c7;"><input type="radio" name="appColor" value="#30b0c7"><span class="color-circle"></span></label>
+            <label class="color-option" style="--theme-color: #5856d6;"><input type="radio" name="appColor" value="#5856d6"><span class="color-circle"></span></label>
+            <label class="color-option" style="--theme-color: #af52de;"><input type="radio" name="appColor" value="#af52de"><span class="color-circle"></span></label>
+            <label class="color-option" style="--theme-color: #ff2d55;"><input type="radio" name="appColor" value="#ff2d55"><span class="color-circle"></span></label>
+            <label class="color-option" style="--theme-color: #ff3b30;"><input type="radio" name="appColor" value="#ff3b30"><span class="color-circle"></span></label>
+            <label class="color-option" style="--theme-color: #ff9500;"><input type="radio" name="appColor" value="#ff9500"><span class="color-circle"></span></label>
+            <label class="color-option" style="--theme-color: #ffcc00;"><input type="radio" name="appColor" value="#ffcc00"><span class="color-circle"></span></label>
+            <label class="color-option" style="--theme-color: #a2845e;"><input type="radio" name="appColor" value="#a2845e"><span class="color-circle"></span></label>
+            <label class="color-option" style="--theme-color: #8e8e93;"><input type="radio" name="appColor" value="#8e8e93"><span class="color-circle"></span></label>
+            <label class="color-option" style="--theme-color: #1d1d1f;"><input type="radio" name="appColor" value="#1d1d1f"><span class="color-circle"></span></label>
           </div>
         </div>
         <div class="form-actions">
@@ -152,7 +161,7 @@
 
   <!-- アプリ編集・削除用モーダル (非表示) -->
   <div class="modal-overlay" id="editAppModal">
-    <div class="modal">
+    <div class="modal modal-large">
       <div class="modal-header">
         <h2>アプリの編集</h2>
         <button class="icon-btn close-modal" id="closeEditModalBtn">
@@ -168,33 +177,42 @@
           <label for="editAppUrl">URL（リンク先） <span class="required">*</span></label>
           <input type="url" id="editAppUrl" required>
         </div>
+        
+        <div class="form-group">
+          <label>アイコン</label>
+          <div class="icon-options" id="editIconOptions">
+            <!-- JSで動的に追加するか、ここでハードコード -->
+            <label class="icon-option"><input type="radio" name="editAppIcon" value="ph-star"><i class="ph-bold ph-star"></i></label>
+            <label class="icon-option"><input type="radio" name="editAppIcon" value="ph-users-three"><i class="ph-bold ph-users-three"></i></label>
+            <label class="icon-option"><input type="radio" name="editAppIcon" value="ph-book-open-text"><i class="ph-bold ph-book-open-text"></i></label>
+            <label class="icon-option"><input type="radio" name="editAppIcon" value="ph-chat-circle-dots"><i class="ph-bold ph-chat-circle-dots"></i></label>
+            <label class="icon-option"><input type="radio" name="editAppIcon" value="ph-calendar-blank"><i class="ph-bold ph-calendar-blank"></i></label>
+            <label class="icon-option"><input type="radio" name="editAppIcon" value="ph-video-camera"><i class="ph-bold ph-video-camera"></i></label>
+            <label class="icon-option"><input type="radio" name="editAppIcon" value="ph-music-note"><i class="ph-bold ph-music-note"></i></label>
+            <label class="icon-option"><input type="radio" name="editAppIcon" value="ph-church"><i class="ph-bold ph-church"></i></label>
+            <label class="icon-option"><input type="radio" name="editAppIcon" value="ph-heart"><i class="ph-bold ph-heart"></i></label>
+            <label class="icon-option"><input type="radio" name="editAppIcon" value="ph-globe"><i class="ph-bold ph-globe"></i></label>
+            <label class="icon-option"><input type="radio" name="editAppIcon" value="ph-link"><i class="ph-bold ph-link"></i></label>
+            <label class="icon-option"><input type="radio" name="editAppIcon" value="ph-app-window"><i class="ph-bold ph-app-window"></i></label>
+          </div>
+        </div>
+
         <div class="form-group">
           <label>テーマカラー</label>
           <div class="color-options" id="editColorOptions">
-            <label class="color-option" style="--theme-color: #0071e3;">
-              <input type="radio" name="editAppColor" value="#0071e3">
-              <span class="color-circle"></span>
-            </label>
-            <label class="color-option" style="--theme-color: #34c759;">
-              <input type="radio" name="editAppColor" value="#34c759">
-              <span class="color-circle"></span>
-            </label>
-            <label class="color-option" style="--theme-color: #5856d6;">
-              <input type="radio" name="editAppColor" value="#5856d6">
-              <span class="color-circle"></span>
-            </label>
-            <label class="color-option" style="--theme-color: #ff9500;">
-              <input type="radio" name="editAppColor" value="#ff9500">
-              <span class="color-circle"></span>
-            </label>
-            <label class="color-option" style="--theme-color: #ff2d55;">
-              <input type="radio" name="editAppColor" value="#ff2d55">
-              <span class="color-circle"></span>
-            </label>
-            <label class="color-option" style="--theme-color: #1d1d1f;">
-              <input type="radio" name="editAppColor" value="#1d1d1f">
-              <span class="color-circle"></span>
-            </label>
+            <label class="color-option" style="--theme-color: #0071e3;"><input type="radio" name="editAppColor" value="#0071e3"><span class="color-circle"></span></label>
+            <label class="color-option" style="--theme-color: #5ac8fa;"><input type="radio" name="editAppColor" value="#5ac8fa"><span class="color-circle"></span></label>
+            <label class="color-option" style="--theme-color: #34c759;"><input type="radio" name="editAppColor" value="#34c759"><span class="color-circle"></span></label>
+            <label class="color-option" style="--theme-color: #30b0c7;"><input type="radio" name="editAppColor" value="#30b0c7"><span class="color-circle"></span></label>
+            <label class="color-option" style="--theme-color: #5856d6;"><input type="radio" name="editAppColor" value="#5856d6"><span class="color-circle"></span></label>
+            <label class="color-option" style="--theme-color: #af52de;"><input type="radio" name="editAppColor" value="#af52de"><span class="color-circle"></span></label>
+            <label class="color-option" style="--theme-color: #ff2d55;"><input type="radio" name="editAppColor" value="#ff2d55"><span class="color-circle"></span></label>
+            <label class="color-option" style="--theme-color: #ff3b30;"><input type="radio" name="editAppColor" value="#ff3b30"><span class="color-circle"></span></label>
+            <label class="color-option" style="--theme-color: #ff9500;"><input type="radio" name="editAppColor" value="#ff9500"><span class="color-circle"></span></label>
+            <label class="color-option" style="--theme-color: #ffcc00;"><input type="radio" name="editAppColor" value="#ffcc00"><span class="color-circle"></span></label>
+            <label class="color-option" style="--theme-color: #a2845e;"><input type="radio" name="editAppColor" value="#a2845e"><span class="color-circle"></span></label>
+            <label class="color-option" style="--theme-color: #8e8e93;"><input type="radio" name="editAppColor" value="#8e8e93"><span class="color-circle"></span></label>
+            <label class="color-option" style="--theme-color: #1d1d1f;"><input type="radio" name="editAppColor" value="#1d1d1f"><span class="color-circle"></span></label>
           </div>
         </div>
         
