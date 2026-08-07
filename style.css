@@ -466,13 +466,232 @@ body, html {
   margin-right: 4px;
 }
 
-/* スマホ対応 */
+/* ========================================
+   モバイルメニューボタン（デフォルトは非表示）
+   ======================================== */
+.mobile-menu-btn {
+  display: none;
+  background: none;
+  border: none;
+  color: var(--text-main);
+  font-size: 1.4rem;
+  cursor: pointer;
+  padding: 6px;
+  border-radius: var(--radius-sm);
+  transition: all 0.2s;
+  flex-shrink: 0;
+}
+.mobile-menu-btn:hover {
+  background: rgba(0,0,0,0.05);
+}
+
+/* サイドバーのオーバーレイ背景（モバイル時のみ使用） */
+.sidebar-overlay {
+  display: none;
+  position: fixed;
+  top: 0; left: 0; width: 100%; height: 100%;
+  background: rgba(0, 0, 0, 0.4);
+  z-index: 99;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.sidebar-overlay.active {
+  display: block;
+  opacity: 1;
+}
+
+/* ========================================
+   スマホ対応 (幅768px以下)
+   ======================================== */
 @media (max-width: 768px) {
-  .sidebar { position: absolute; height: 100%; transform: translateX(0); }
-  .sidebar.collapsed { transform: translateX(-100%); }
-  
-  .top-bar { padding: 0 16px; }
-  .current-app-title { font-size: 1.1rem; }
-  .action-btn span { display: none; }
-  .action-btn { padding: 8px; border-radius: 50%; }
+  /* モバイルメニューボタンを表示 */
+  .mobile-menu-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+  }
+
+  /* サイドバー: 画面の左からスライドインするオーバーレイ方式 */
+  .sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 100%;
+    width: 280px;
+    transform: translateX(-100%);
+    transition: transform 0.3s cubic-bezier(0.25, 0.1, 0.25, 1);
+    box-shadow: none;
+    z-index: 200;
+  }
+
+  /* モバイルで開いた状態 */
+  .sidebar.mobile-open {
+    transform: translateX(0);
+    box-shadow: 4px 0 20px rgba(0, 0, 0, 0.15);
+  }
+
+  /* モバイルではcollapsedクラスの挙動を上書き（モバイルではwidthではなくtranslateで制御） */
+  .sidebar.collapsed {
+    width: 280px;
+    transform: translateX(-100%);
+  }
+  .sidebar.collapsed.mobile-open {
+    transform: translateX(0);
+  }
+  .sidebar.collapsed .brand-name { display: block; }
+  .sidebar.collapsed .app-nav-item { padding: 8px 12px; justify-content: flex-start; }
+  .sidebar.collapsed .app-nav-name { display: block; }
+  .sidebar.collapsed .add-btn { padding: 10px; justify-content: flex-start; }
+  .sidebar.collapsed .add-btn .btn-text { display: block; }
+
+  /* デスクトップ用の折り畳みトグルは非表示 */
+  .toggle-btn {
+    display: none;
+  }
+
+  /* トップバー */
+  .top-bar {
+    padding: 0 12px;
+    height: 56px;
+    gap: 8px;
+  }
+
+  .current-app-title {
+    font-size: 1rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 140px;
+  }
+
+  /* アクションボタン: スマホではアイコンのみに */
+  .top-bar-actions {
+    gap: 8px;
+  }
+  .action-btn span {
+    display: none;
+  }
+  .action-btn {
+    padding: 10px;
+    border-radius: 50%;
+    min-width: 40px;
+    min-height: 40px;
+    justify-content: center;
+  }
+  .action-btn i {
+    font-size: 1.1rem;
+  }
+
+  /* ウェルカム画面 */
+  .welcome-glass {
+    margin: 16px;
+    padding: 28px 20px;
+  }
+  .welcome-glass h2 {
+    font-size: 1.2rem;
+  }
+  .welcome-glass p {
+    font-size: 0.85rem;
+  }
+
+  /* モーダル: スマホではフルスクリーンに近い表示に */
+  .modal-overlay {
+    align-items: flex-end; /* 下からスライドイン風 */
+    padding: 0;
+  }
+  .modal {
+    width: 100%;
+    max-width: 100%;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    padding: 20px;
+    max-height: 90vh;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .modal-large {
+    max-width: 100%;
+  }
+  .modal-overlay.active .modal {
+    transform: translateY(0) scale(1);
+  }
+  .modal .modal-header {
+    position: sticky;
+    top: -20px;
+    background: var(--main-bg);
+    padding: 20px 0 12px;
+    margin: -20px -20px 16px;
+    padding: 20px 20px 12px;
+    z-index: 1;
+    border-bottom: 1px solid var(--border-color);
+  }
+
+  /* アイコンピッカーのタップしやすさ向上 */
+  .icon-options {
+    gap: 10px;
+  }
+  .icon-option i {
+    width: 44px;
+    height: 44px;
+  }
+
+  /* カラーピッカーのタップしやすさ向上 */
+  .color-options {
+    gap: 14px;
+  }
+  .color-circle {
+    width: 32px;
+    height: 32px;
+  }
+
+  /* フォーム入力欄のサイズ調整（iOSのズーム防止） */
+  .form-group input[type="text"],
+  .form-group input[type="url"] {
+    font-size: 16px; /* iOS16px未満だと自動ズームされるため */
+    padding: 14px 12px;
+  }
+
+  /* 編集フォームのアクションボタン配置 */
+  .edit-form-actions {
+    flex-direction: column;
+    gap: 12px;
+    align-items: stretch;
+  }
+  .right-actions {
+    display: flex;
+    gap: 12px;
+    justify-content: flex-end;
+  }
+  .btn-danger-text {
+    align-self: flex-start;
+  }
+}
+
+/* ========================================
+   より小さい画面 (幅480px以下)
+   ======================================== */
+@media (max-width: 480px) {
+  .sidebar {
+    width: 85vw;
+    max-width: 300px;
+  }
+  .sidebar.collapsed {
+    width: 85vw;
+    max-width: 300px;
+  }
+
+  .current-app-title {
+    max-width: 100px;
+    font-size: 0.95rem;
+  }
+
+  .top-bar-actions {
+    gap: 6px;
+  }
+  .action-btn {
+    padding: 8px;
+    min-width: 36px;
+    min-height: 36px;
+  }
 }

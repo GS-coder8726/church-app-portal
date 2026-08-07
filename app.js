@@ -58,6 +58,13 @@ const editAppForm = document.getElementById('editAppForm');
 const deleteAppBtn = document.getElementById('deleteAppBtn');
 
 const mainContent = document.getElementById('mainContent');
+const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+
+// モバイル用オーバーレイ要素を動的に生成
+const sidebarOverlay = document.createElement('div');
+sidebarOverlay.className = 'sidebar-overlay';
+sidebarOverlay.id = 'sidebarOverlay';
+document.body.appendChild(sidebarOverlay);
 
 // --- 初期化 ---
 function init() {
@@ -117,6 +124,20 @@ function toggleSidebar() {
   localStorage.setItem('sidebarCollapsed', isCollapsed);
 }
 
+function openMobileSidebar() {
+  sidebar.classList.add('mobile-open');
+  sidebarOverlay.classList.add('active');
+}
+
+function closeMobileSidebar() {
+  sidebar.classList.remove('mobile-open');
+  sidebarOverlay.classList.remove('active');
+}
+
+function isMobile() {
+  return window.matchMedia('(max-width: 768px)').matches;
+}
+
 // --- UI描画 ---
 function renderSidebar() {
   appList.innerHTML = '';
@@ -138,6 +159,10 @@ function renderSidebar() {
     // アプリ切り替え
     btn.addEventListener('click', () => {
       openApp(app);
+      // モバイルではサイドバーを自動で閉じる
+      if (isMobile()) {
+        closeMobileSidebar();
+      }
     });
 
     appList.appendChild(btn);
@@ -200,8 +225,14 @@ function showWelcome() {
 // --- イベントリスナー ---
 function setupEventListeners() {
   
-  // サイドバートグル
+  // サイドバートグル（デスクトップ用）
   toggleSidebarBtn.addEventListener('click', toggleSidebar);
+
+  // モバイルメニューボタン
+  mobileMenuBtn.addEventListener('click', openMobileSidebar);
+
+  // モバイルオーバーレイクリックで閉じる
+  sidebarOverlay.addEventListener('click', closeMobileSidebar);
 
   // --- アプリ追加モーダル ---
   openAddModalBtn.addEventListener('click', () => {
