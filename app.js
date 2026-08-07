@@ -5,26 +5,30 @@ const defaultApps = [
     name: '修練会データ管理',
     url: 'https://silver-torte-f31fd0.netlify.app/',
     color: '#0071e3', // Apple Blue
-    icon: 'ph-users-three'
+    icon: 'ph-users-three',
+    order: 0
   },
   {
     id: 'app-2',
     name: 'せいしょえほん',
     url: 'https://gs-coder8726.github.io/Bible-Picture-Book-App/webapp/',
     color: '#34c759', // Apple Green
-    icon: 'ph-book-open-text'
+    icon: 'ph-book-open-text',
+    order: 1
   },
   {
     id: 'app-3',
     name: 'LINE面談報告',
     url: 'https://script.google.com/macros/s/AKfycbwJ5QI9ZgAHfhxxRz5mFKQQiI8SHnex6cnmy9Js3VkMPiLZAtmdC48wZOfvLOq7sCJtoA/exec',
     color: '#5856d6', // Apple Purple
-    icon: 'ph-chat-circle-dots'
+    icon: 'ph-chat-circle-dots',
+    order: 2
   }
 ];
 
 let apps = [];
 let activeAppId = null;
+let unsubscribeSnapshot = null; // Firestoreリスナー解除用
 
 // --- 要素の取得 ---
 const sidebar = document.getElementById('sidebar');
@@ -66,15 +70,124 @@ sidebarOverlay.className = 'sidebar-overlay';
 sidebarOverlay.id = 'sidebarOverlay';
 document.body.appendChild(sidebarOverlay);
 
-// --- 初期化 ---
-function init() {
-  loadApps();
-  loadSidebarState();
-  renderSidebar();
-  setupEventListeners();
+// --- Firestore ヘルパー ---
+function getDB() { return window.firebaseDB; }
+function getAppsCollection() {
+  return window.firebaseCollection(getDB(), 'apps');
+}
+function getAppDoc(docId) {
+  return window.firebaseDoc(getDB(), 'apps', docId);
 }
 
-function loadApps() {
+// --- 初期化 ---
+function init() {
+  loadSidebarState();
+  setupEventListeners();
+
+  // Firebaseが準備できていれば即実行、そうでなければイベント待ち
+  if (window.firebaseDB) {
+    startFirestoreSync();
+  } else {
+    window.addEventListener('firebase-ready', () => {
+      startFirestoreSync();
+    });
+  }
+}
+
+// Firestoreとのリアルタイム同期を開始
+async function startFirestoreSync() {
+  const db = getDB();
+  const appsRef = getAppsCollection();
+  
+  // まずデータが存在するか確認（初回のみデフォルトデータを投入）
+  const q = window.firebaseQuery(appsRef, window.firebaseOrderBy('order'));
+  
+  // リアルタイムリスナーを設定
+  unsubscribeSnapshot = window.firebaseOnSnapshot(q, (snapshot) => {
+    if (snapshot.empty && apps.length === 0) {
+      // データベースが空の場合、デフォルトアプリを投入
+      seedDefaultApps();
+      return;
+    }
+    
+    // Firestoreのデータでアプリ一覧を更新
+    apps = snapshot.docs.map(doc => ({
+      id: doc.id,
+      ...doc.data()
+    }));
+    
+    renderSidebar();
+    
+    // アクティブなアプリが削除されていたらウェルカム画面に戻す
+    if (activeAppId && !apps.find(a => a.id === activeAppId)) {
+      showWelcome();
+    }
+    
+    // アクティブなアプリの名前が変わっていたらタイトルを更新
+    if (activeAppId) {
+      const activeApp = apps.find(a => a.id === activeAppId);
+      if (activeApp) {
+        currentAppTitle.textContent = activeApp.name;
+      }
+    }
+  }, (error) => {
+    console.error('Firestore同期エラー:', error);
+    // フォールバック: localStorageから読み込み
+    loadAppsFromLocalStorage();
+    renderSidebar();
+  });
+}
+
+// デフォルトアプリをFirestoreに投入
+async function seedDefaultApps() {
+  try {
+    for (const app of defaultApps) {
+      const docId = app.id;
+      const appData = { ...app };
+      delete appData.id; // idはドキュメントIDとして使うのでデータからは除外
+      await window.firebaseSetDoc(getAppDoc(docId), appData);
+    }
+    console.log('デフォルトアプリをFirestoreに投入しました');
+  } catch (e) {
+    console.error('デフォルトアプリの投入に失敗:', e);
+  }
+}
+
+// Firestoreにアプリを追加
+async function addAppToFirestore(appData) {
+  try {
+    const docRef = await window.firebaseAddDoc(getAppsCollection(), appData);
+    return docRef.id;
+  } catch (e) {
+    console.error('アプリ追加エラー:', e);
+    return null;
+  }
+}
+
+// Firestoreのアプリを更新
+async function updateAppInFirestore(docId, appData) {
+  try {
+    await window.firebaseSetDoc(getAppDoc(docId), appData, { merge: true });
+    return true;
+  } catch (e) {
+    console.error('アプリ更新エラー:', e);
+    return false;
+  }
+}
+
+// Firestoreからアプリを削除
+async function deleteAppFromFirestore(docId) {
+  try {
+    await window.firebaseDeleteDoc(getAppDoc(docId));
+    return true;
+  } catch (e) {
+    console.error('アプリ削除エラー:', e);
+    return false;
+  }
+}
+
+// フォールバック: localStorageからの読み込み
+function loadAppsFromLocalStorage() {
   const savedApps = localStorage.getItem('churchAppsV3');
   if (savedApps) {
     try {
@@ -83,32 +196,8 @@ function loadApps() {
       apps = [...defaultApps];
     }
   } else {
-    // 過去データ引き継ぎ処理
-    const oldApps = localStorage.getItem('churchAppsV2');
-    if (oldApps) {
-      try {
-        apps = JSON.parse(oldApps);
-        // カラーをApple風にマッピングし直す
-        apps = apps.map(app => {
-          if(app.color === '#3b82f6' || app.color === '#0ea5e9') app.color = '#0071e3';
-          if(app.color === '#10b981') app.color = '#34c759';
-          if(app.color === '#8b5cf6') app.color = '#5856d6';
-          if(app.color === '#f59e0b') app.color = '#ff9500';
-          if(app.color === '#ef4444' || app.color === '#f43f5e') app.color = '#ff2d55';
-          return app;
-        });
-      } catch (e) {
-        apps = [...defaultApps];
-      }
-    } else {
-      apps = [...defaultApps];
-    }
-    saveApps();
+    apps = [...defaultApps];
   }
-}
-
-function saveApps() {
-  localStorage.setItem('churchAppsV3', JSON.stringify(apps));
 }
 
 function loadSidebarState() {
@@ -251,7 +340,7 @@ function setupEventListeners() {
     if (e.target === addAppModal) closeAddModal();
   });
 
-  addAppForm.addEventListener('submit', (e) => {
+  addAppForm.addEventListener('submit', async (e) => {
     e.preventDefault();
     const name = document.getElementById('appName').value.trim();
     const url = document.getElementById('appUrl').value.trim();
@@ -264,20 +353,25 @@ function setupEventListeners() {
 
     if (!name || !url) return;
 
-    const newApp = {
-      id: 'app-' + Date.now(),
+    const appData = {
       name,
       url,
       color,
-      icon
+      icon,
+      order: apps.length, // 末尾に追加
+      createdAt: Date.now()
     };
 
-    apps.push(newApp);
-    saveApps();
-    renderSidebar();
-    closeAddModal();
-    
-    openApp(newApp);
+    // Firestoreに追加（リアルタイムリスナーが自動で画面を更新する）
+    const docId = await addAppToFirestore(appData);
+    if (docId) {
+      closeAddModal();
+      // 新しいアプリを開く（少し待ってからリスナーが更新したデータで開く）
+      setTimeout(() => {
+        const newApp = apps.find(a => a.id === docId);
+        if (newApp) openApp(newApp);
+      }, 500);
+    }
   });
 
   // --- アプリ編集モーダル ---
@@ -327,7 +421,7 @@ function setupEventListeners() {
     if (e.target === editAppModal) closeEditModal();
   });
 
-  editAppForm.addEventListener('submit', (e) => {
+  editAppForm.addEventListener('submit', async (e) => {
     e.preventDefault();
     if (!activeAppId) return;
 
@@ -340,38 +434,29 @@ function setupEventListeners() {
     const iconRadio = document.querySelector('input[name="editAppIcon"]:checked');
     const icon = iconRadio ? iconRadio.value : 'ph-star';
 
-
     if (!name || !url) return;
 
-    const index = apps.findIndex(a => a.id === activeAppId);
-    if (index !== -1) {
-      apps[index].name = name;
-      apps[index].url = url;
-      apps[index].color = color;
-      apps[index].icon = icon;
-      
-      saveApps();
-      renderSidebar();
+    // Firestoreを更新（リアルタイムリスナーが自動で画面を更新する）
+    const success = await updateAppInFirestore(activeAppId, { name, url, color, icon });
+    if (success) {
       closeEditModal();
-      
-      // 開いているアプリをリロード
-      openApp(apps[index]);
     }
   });
 
   // 削除ボタン (編集モーダル内)
-  deleteAppBtn.addEventListener('click', () => {
+  deleteAppBtn.addEventListener('click', async () => {
     if (!activeAppId) return;
     
     const app = apps.find(a => a.id === activeAppId);
     if (!app) return;
 
     if (confirm(`「${app.name}」を削除してもよろしいですか？`)) {
-      apps = apps.filter(a => a.id !== activeAppId);
-      saveApps();
-      showWelcome();
-      renderSidebar();
-      closeEditModal();
+      // Firestoreから削除（リアルタイムリスナーが自動で画面を更新する）
+      const success = await deleteAppFromFirestore(activeAppId);
+      if (success) {
+        showWelcome();
+        closeEditModal();
+      }
     }
   });
 

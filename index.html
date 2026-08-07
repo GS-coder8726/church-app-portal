@@ -232,6 +232,40 @@
     </div>
   </div>
 
+  <!-- Firebase SDK (CDN) -->
+  <script type="module">
+    // Firebase SDK のインポート
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.7.1/firebase-app.js';
+    import { getFirestore, collection, doc, addDoc, setDoc, deleteDoc, onSnapshot, query, orderBy } from 'https://www.gstatic.com/firebasejs/11.7.1/firebase-firestore.js';
+
+    // Firebase 設定
+    const firebaseConfig = {
+      projectId: "church-portal-db",
+      appId: "1:275487649868:web:95d974bbd5374c96fb44e9",
+      storageBucket: "church-portal-db.firebasestorage.app",
+      apiKey: "AIzaSyBrESnUIeA9R2CfScy7K4eAAIO1uT2FBLc",
+      authDomain: "church-portal-db.firebaseapp.com",
+      messagingSenderId: "275487649868"
+    };
+
+    // Firebase 初期化
+    const firebaseApp = initializeApp(firebaseConfig);
+    const db = getFirestore(firebaseApp);
+
+    // グローバルに公開（app.js から利用できるように）
+    window.firebaseDB = db;
+    window.firebaseCollection = collection;
+    window.firebaseDoc = doc;
+    window.firebaseAddDoc = addDoc;
+    window.firebaseSetDoc = setDoc;
+    window.firebaseDeleteDoc = deleteDoc;
+    window.firebaseOnSnapshot = onSnapshot;
+    window.firebaseQuery = query;
+    window.firebaseOrderBy = orderBy;
+
+    // Firebase準備完了を通知
+    window.dispatchEvent(new Event('firebase-ready'));
+  </script>
   <script src="app.js"></script>
 </body>
 </html>
