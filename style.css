@@ -25,7 +25,9 @@
 }
 
 body, html {
+  width: 100%;
   height: 100%;
+  position: fixed; /* スマホブラウザ特有の余白やスクロールバグを防止 */
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Icons", "Helvetica Neue", "Inter", "Noto Sans JP", sans-serif;
   background-color: var(--bg-color);
   color: var(--text-main);
@@ -36,8 +38,8 @@ body, html {
 /* アプリ全体のレイアウト */
 .app-layout {
   display: flex;
-  height: 100vh;
-  width: 100vw;
+  height: 100%;
+  width: 100%;
 }
 
 /* サイドバー */
