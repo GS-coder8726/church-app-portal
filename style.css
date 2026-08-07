@@ -695,3 +695,61 @@ body, html {
     min-height: 36px;
   }
 }
+
+/* ========================================
+   スマホ横画面 (Landscape) ＆ セーフエリア対応
+   ======================================== */
+@media (max-height: 500px) and (orientation: landscape) {
+  /* トップバーの高さを詰めて画面領域を広げる */
+  .top-bar {
+    height: 48px;
+    padding-left: max(16px, env(safe-area-inset-left));
+    padding-right: max(16px, env(safe-area-inset-right));
+  }
+  
+  /* メニュー展開時の横画面調整 */
+  .sidebar {
+    padding-left: env(safe-area-inset-left);
+  }
+
+  /* ウェルカム画面の余白を詰める */
+  .welcome-glass {
+    padding: 16px;
+    margin: 8px;
+  }
+  .welcome-icon {
+    font-size: 2.5rem;
+    margin-bottom: 8px;
+  }
+  .welcome-glass h2 {
+    margin-bottom: 8px;
+  }
+
+  /* 横画面でのモーダルは全画面表示にして無駄な余白を消す */
+  .modal-overlay {
+    align-items: flex-start; /* 上寄せ */
+  }
+  .modal {
+    max-height: 100vh;
+    height: 100vh;
+    border-radius: 0;
+    padding-left: max(20px, env(safe-area-inset-left));
+    padding-right: max(20px, env(safe-area-inset-right));
+  }
+  .modal .modal-header {
+    top: 0;
+    margin-top: 0;
+  }
+  
+  /* アイコンやカラーのサイズを横画面用に少し小さく */
+  .color-circle {
+    width: 28px;
+    height: 28px;
+  }
+  .icon-option i {
+    width: 36px;
+    height: 36px;
+    font-size: 1.1rem;
+  }
+}
+
