@@ -321,12 +321,12 @@ body, html {
   z-index: 10;
 }
 
-/* ホーム画面（Apple HIG × Bento Grid ランチャー） */
+/* ホーム画面（Apple HIG × Bento Grid ランチャー・しっかり引き締め密度） */
 .welcome-screen.home-screen {
   display: block;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
-  padding: 28px 32px 48px;
+  padding: 16px 24px 24px;
   background: var(--bg-color);
 }
 
@@ -335,19 +335,19 @@ body, html {
   margin: 0 auto;
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 10px;
 }
 
 .home-header {
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: 12px;
   flex-wrap: wrap;
 }
 
 .home-header-text h2 {
-  font-size: 1.65rem;
+  font-size: 1.32rem;
   font-weight: 800;
   letter-spacing: -0.025em;
   color: var(--text-main);
@@ -355,18 +355,18 @@ body, html {
 }
 
 .home-header-text p {
-  font-size: 0.9rem;
+  font-size: 0.82rem;
   color: var(--text-sub);
-  margin-top: 4px;
+  margin-top: 2px;
 }
 
 .home-status-badge {
-  font-size: 0.78rem;
+  font-size: 0.76rem;
   font-weight: 700;
   color: var(--primary);
   background: var(--primary-soft);
   border: 1px solid rgba(29, 78, 216, 0.16);
-  padding: 5px 12px;
+  padding: 4px 11px;
   border-radius: 999px;
   white-space: nowrap;
 }
@@ -374,27 +374,27 @@ body, html {
 .bento-grid {
   display: grid;
   grid-template-columns: repeat(6, 1fr);
-  gap: 16px;
+  gap: 10px;
 }
 
 .bento-card {
   grid-column: span 2;
   background: var(--main-bg);
   border: 1px solid rgba(15, 23, 42, 0.07);
-  border-radius: 20px;
-  padding: 22px;
-  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04), 0 1px 2px rgba(15, 23, 42, 0.03);
+  border-radius: 14px;
+  padding: 13px 15px;
+  box-shadow: 0 3px 12px rgba(15, 23, 42, 0.04), 0 1px 2px rgba(15, 23, 42, 0.03);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 18px;
+  gap: 8px;
   text-align: left;
   font-family: inherit;
   color: var(--text-main);
   cursor: pointer;
   transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
   min-width: 0;
-  min-height: 176px;
+  min-height: auto;
 }
 
 .bento-card:hover {
@@ -410,8 +410,8 @@ body, html {
 
 .bento-card-hero {
   grid-column: span 3;
-  min-height: 204px;
-  padding: 24px;
+  min-height: auto;
+  padding: 14px 16px;
 }
 
 .bento-card-top {
@@ -422,15 +422,15 @@ body, html {
 }
 
 .bento-icon-box {
-  width: 42px;
-  height: 42px;
-  border-radius: 12px;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
   background: var(--bg-color);
   color: var(--text-main);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 1.3rem;
+  font-size: 1.15rem;
   flex-shrink: 0;
 }
 
@@ -484,7 +484,7 @@ body, html {
 }
 
 .bento-card-footer {
-  padding-top: 12px;
+  padding-top: 6px;
   border-top: 1px solid rgba(15, 23, 42, 0.06);
   display: flex;
   align-items: center;
@@ -809,49 +809,112 @@ body, html {
     font-size: 1.1rem;
   }
 
-  /* ホーム画面（スマホ Bento 2列タイル） */
+  /* ホーム画面（スマホ：1コンテナ＋1px区切り線の1行リスト） */
   .welcome-screen.home-screen {
-    padding: 18px 16px calc(32px + env(safe-area-inset-bottom, 0px));
+    padding: 10px 12px calc(20px + env(safe-area-inset-bottom, 0px));
   }
   .home-launcher {
-    gap: 14px;
+    gap: 8px;
+  }
+  .home-header {
+    align-items: center;
+    gap: 8px;
   }
   .home-header-text h2 {
-    font-size: 1.45rem;
+    font-size: 1.08rem;
   }
   .home-header-text p {
-    font-size: 0.82rem;
+    font-size: 0.74rem;
+    margin-top: 1px;
+  }
+  .home-status-badge {
+    font-size: 0.7rem;
+    padding: 3px 9px;
   }
   .bento-grid {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    background: var(--main-bg);
+    border: 1px solid rgba(15, 23, 42, 0.08);
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
   }
-  .bento-card {
-    grid-column: span 1;
-    padding: 16px;
-    border-radius: 18px;
-    min-height: 142px;
-    gap: 12px;
+  .bento-card,
+  .bento-card:nth-child(1),
+  .bento-card-hero {
+    grid-column: auto;
+    display: grid;
+    grid-template-columns: 36px minmax(0, 1fr) auto;
+    grid-template-rows: auto auto;
+    column-gap: 10px;
+    row-gap: 2px;
+    align-items: center;
+    padding: 9px 12px;
+    border: none;
+    border-bottom: 1px solid rgba(15, 23, 42, 0.07);
+    border-radius: 0;
+    box-shadow: none;
+    min-height: 54px;
+    background: transparent;
   }
-  .bento-card:nth-child(1) {
-    grid-column: span 2;
-    min-height: 132px;
-    padding: 18px;
+  .bento-card:last-child {
+    border-bottom: none;
   }
-  .bento-card-hero .bento-card-title {
+  .bento-card:hover {
+    transform: none;
+    background: #F8FAFC;
+    box-shadow: none;
+  }
+  .bento-card-top {
+    display: contents;
+  }
+  .bento-icon-box {
+    grid-column: 1;
+    grid-row: 1 / 3;
+    width: 36px;
+    height: 36px;
+    border-radius: 9px;
     font-size: 1.05rem;
   }
-  .bento-card-title {
-    font-size: 0.94rem;
+  .bento-card-body {
+    grid-column: 2;
+    grid-row: 1 / 3;
+    gap: 1px;
+    min-width: 0;
+  }
+  .bento-card-title,
+  .bento-card-hero .bento-card-title {
+    font-size: 0.9rem;
+    line-height: 1.25;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   .bento-card-sub {
-    font-size: 0.74rem;
+    font-size: 0.72rem;
+    line-height: 1.25;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .bento-tag {
+    grid-column: 3;
+    grid-row: 1;
+    justify-self: end;
+    font-size: 0.64rem;
+    padding: 1px 6px;
   }
   .bento-card-footer {
-    padding-top: 8px;
+    grid-column: 3;
+    grid-row: 2;
+    justify-self: end;
+    padding-top: 0;
+    border-top: none;
   }
   .bento-open-label {
-    font-size: 0.76rem;
+    font-size: 0.7rem;
   }
 
   /* ウェルカム画面（外部アプリフォールバック用） */
@@ -987,16 +1050,43 @@ body, html {
     padding: 12px max(16px, env(safe-area-inset-right)) 20px max(16px, env(safe-area-inset-left));
   }
   .bento-grid {
+    display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 10px;
+    gap: 8px;
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    overflow: visible;
   }
   .bento-card,
   .bento-card:nth-child(1),
   .bento-card-hero {
     grid-column: span 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: stretch;
+    background: var(--main-bg);
+    border: 1px solid rgba(15, 23, 42, 0.07);
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
     min-height: 112px;
     padding: 12px 14px;
     gap: 8px;
+  }
+  .bento-card:last-child {
+    border-bottom: 1px solid rgba(15, 23, 42, 0.07);
+  }
+  .bento-card-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .bento-card-footer {
+    padding-top: 6px;
+    border-top: 1px solid rgba(15, 23, 42, 0.06);
+    justify-self: auto;
   }
 
   /* ウェルカム画面の余白を詰める */
