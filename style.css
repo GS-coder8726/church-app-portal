@@ -1,21 +1,24 @@
 :root {
-  --primary: #0071e3; /* Apple Blue */
-  --primary-hover: #0077ED;
-  --text-main: #1d1d1f;
-  --text-sub: #86868b;
-  --bg-color: #f5f5f7;
-  --sidebar-bg: #ffffff;
-  --main-bg: #ffffff;
-  --border-color: #d2d2d7;
-  --system-red: #ff3b30;
+  /* Apple HIG × Bento Grid Design Tokens */
+  --primary: #1D4ED8;
+  --primary-hover: #1E40AF;
+  --primary-soft: #EFF6FF;
+  --text-main: #111827;
+  --text-sub: #64748B;
+  --bg-color: #F4F5F7;
+  --sidebar-bg: #ECEEF2;
+  --main-bg: #FFFFFF;
+  --border-color: rgba(15, 23, 42, 0.08);
+  --border-strong: rgba(15, 23, 42, 0.14);
+  --system-red: #DC2626;
   
   --radius-lg: 20px;
-  --radius-md: 14px;
+  --radius-md: 12px;
   --radius-sm: 8px;
   
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04);
-  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.08);
-  --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.12);
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05), inset 0 0 0 1px rgba(15, 23, 42, 0.05);
+  --shadow-md: 0 6px 20px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(15, 23, 42, 0.04);
+  --shadow-lg: 0 20px 48px rgba(15, 23, 42, 0.14), 0 4px 12px rgba(15, 23, 42, 0.06);
 }
 
 * {
@@ -28,7 +31,8 @@ body, html {
   width: 100%;
   height: 100%;
   position: fixed; /* スマホブラウザ特有の余白やスクロールバグを防止 */
-  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Icons", "Helvetica Neue", "Inter", "Noto Sans JP", sans-serif;
+  font-family: "Noto Sans JP", -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Inter", sans-serif;
+  font-variant-numeric: tabular-nums;
   background-color: var(--bg-color);
   color: var(--text-main);
   overflow: hidden;
@@ -42,14 +46,14 @@ body, html {
   width: 100%;
 }
 
-/* サイドバー */
+/* サイドバー（Sidebar Dimming） */
 .sidebar {
-  width: 280px;
+  width: 248px;
   background: var(--sidebar-bg);
   border-right: 1px solid var(--border-color);
   display: flex;
   flex-direction: column;
-  transition: width 0.3s cubic-bezier(0.25, 0.1, 0.25, 1);
+  transition: width 0.25s cubic-bezier(0.25, 0.1, 0.25, 1);
   z-index: 100;
   flex-shrink: 0;
 }
@@ -78,18 +82,19 @@ body, html {
   width: 32px;
   height: 32px;
   background: var(--text-main);
-  border-radius: var(--radius-sm);
+  border-radius: 9px;
   display: flex;
   align-items: center;
   justify-content: center;
   color: white;
-  font-size: 1.2rem;
+  font-size: 1.15rem;
   flex-shrink: 0;
+  box-shadow: 0 2px 6px rgba(17, 24, 39, 0.2);
 }
 
 .brand-name {
-  font-weight: 600;
-  font-size: 1.1rem;
+  font-weight: 800;
+  font-size: 1rem;
   letter-spacing: -0.02em;
   white-space: nowrap;
 }
@@ -138,25 +143,38 @@ body, html {
 }
 
 .app-nav-item:hover {
-  background: rgba(0,0,0,0.04);
+  background: rgba(15, 23, 42, 0.05);
 }
 
 .app-nav-item.active {
-  background: rgba(0, 0, 0, 0.06);
+  background: #FFFFFF;
+  box-shadow: var(--shadow-sm);
+  font-weight: 700;
 }
 
 .app-icon-wrapper {
-  width: 36px;
-  height: 36px;
-  background: var(--app-color);
-  border-radius: 10px;
+  width: 32px;
+  height: 32px;
+  background: rgba(15, 23, 42, 0.06);
+  border-radius: 9px;
   display: flex;
   align-items: center;
   justify-content: center;
-  color: white;
-  font-size: 1.2rem;
+  color: #334155;
+  font-size: 1.05rem;
   flex-shrink: 0;
-  box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+  box-shadow: none;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.app-nav-item:hover .app-icon-wrapper {
+  background: rgba(15, 23, 42, 0.1);
+  color: #111827;
+}
+
+.app-nav-item.active .app-icon-wrapper {
+  background: var(--primary-soft);
+  color: var(--primary);
 }
 
 .app-nav-name {
@@ -180,13 +198,15 @@ body, html {
   width: 100%;
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 10px;
-  background: transparent;
-  border: 1px dashed var(--border-color);
-  border-radius: var(--radius-md);
-  color: var(--text-sub);
-  font-weight: 500;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 12px;
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  color: var(--text-main);
+  font-weight: 700;
+  font-size: 0.88rem;
   cursor: pointer;
   transition: all 0.2s;
 }
@@ -194,7 +214,7 @@ body, html {
 .add-btn:hover {
   border-color: var(--text-main);
   color: var(--text-main);
-  background: rgba(0,0,0,0.02);
+  background: #FFFFFF;
 }
 
 .add-icon-wrapper {
@@ -218,13 +238,16 @@ body, html {
   min-width: 0;
 }
 
-/* トップバー */
+/* トップバー（macOS Sequoia風 すりガラス調） */
 .top-bar {
-  height: 64px;
+  height: 60px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   padding: 0 24px;
+  background: rgba(244, 245, 247, 0.88);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--border-color);
   flex-shrink: 0;
 }
@@ -298,21 +321,217 @@ body, html {
   z-index: 10;
 }
 
+/* ホーム画面（Apple HIG × Bento Grid ランチャー） */
+.welcome-screen.home-screen {
+  display: block;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 28px 32px 48px;
+  background: var(--bg-color);
+}
+
+.home-launcher {
+  max-width: 1120px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.home-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.home-header-text h2 {
+  font-size: 1.65rem;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  color: var(--text-main);
+  line-height: 1.25;
+}
+
+.home-header-text p {
+  font-size: 0.9rem;
+  color: var(--text-sub);
+  margin-top: 4px;
+}
+
+.home-status-badge {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--primary);
+  background: var(--primary-soft);
+  border: 1px solid rgba(29, 78, 216, 0.16);
+  padding: 5px 12px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.bento-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 16px;
+}
+
+.bento-card {
+  grid-column: span 2;
+  background: var(--main-bg);
+  border: 1px solid rgba(15, 23, 42, 0.07);
+  border-radius: 20px;
+  padding: 22px;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04), 0 1px 2px rgba(15, 23, 42, 0.03);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 18px;
+  text-align: left;
+  font-family: inherit;
+  color: var(--text-main);
+  cursor: pointer;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+  min-width: 0;
+  min-height: 176px;
+}
+
+.bento-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(29, 78, 216, 0.25);
+  box-shadow: 0 10px 26px rgba(15, 23, 42, 0.08), 0 2px 6px rgba(15, 23, 42, 0.04);
+}
+
+.bento-card:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.bento-card-hero {
+  grid-column: span 3;
+  min-height: 204px;
+  padding: 24px;
+}
+
+.bento-card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.bento-icon-box {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: var(--bg-color);
+  color: var(--text-main);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.3rem;
+  flex-shrink: 0;
+}
+
+.bento-card:nth-child(1) .bento-icon-box {
+  background: #111827;
+  color: #FFFFFF;
+  box-shadow: 0 4px 10px rgba(17, 24, 39, 0.18);
+}
+
+.bento-card:nth-child(2) .bento-icon-box {
+  background: var(--primary-soft);
+  color: var(--primary);
+  border: 1px solid rgba(29, 78, 216, 0.14);
+}
+
+.bento-tag {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--text-sub);
+  background: var(--bg-color);
+  padding: 4px 9px;
+  border-radius: 999px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.bento-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.bento-card-title {
+  font-size: 1.05rem;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  color: var(--text-main);
+  line-height: 1.35;
+  word-break: break-word;
+}
+
+.bento-card-hero .bento-card-title {
+  font-size: 1.2rem;
+}
+
+.bento-card-sub {
+  font-size: 0.8rem;
+  color: var(--text-sub);
+  line-height: 1.45;
+}
+
+.bento-card-footer {
+  padding-top: 12px;
+  border-top: 1px solid rgba(15, 23, 42, 0.06);
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.bento-open-label {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--primary);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.bento-empty {
+  grid-column: 1 / -1;
+  background: var(--main-bg);
+  border: 1px dashed rgba(15, 23, 42, 0.18);
+  border-radius: 20px;
+  padding: 40px 24px;
+  text-align: center;
+  color: var(--text-sub);
+}
+
+.bento-empty i {
+  font-size: 2.2rem;
+  color: var(--text-sub);
+  margin-bottom: 10px;
+  display: block;
+}
+
 .welcome-glass {
   background: var(--main-bg);
-  padding: 40px;
+  padding: 44px 40px;
   border-radius: var(--radius-lg);
   text-align: center;
-  max-width: 400px;
+  max-width: 440px;
   border: 1px solid var(--border-color);
   box-shadow: var(--shadow-md);
 }
 
-.welcome-icon { font-size: 4rem; color: var(--primary); margin-bottom: 16px; }
-.warning-icon-wrapper { font-size: 3rem; color: var(--system-red); margin-bottom: 16px; }
+.welcome-icon { font-size: 3.5rem; color: var(--primary); margin-bottom: 16px; }
+.warning-icon-wrapper { font-size: 2.8rem; color: var(--system-red); margin-bottom: 16px; }
 
-.welcome-glass h2 { font-size: 1.5rem; font-weight: 600; margin-bottom: 12px; }
-.welcome-glass p { color: var(--text-sub); font-size: 0.95rem; line-height: 1.5; margin-bottom: 24px; }
+.welcome-glass h2 { font-size: 1.4rem; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 10px; color: var(--text-main); }
+.welcome-glass p { color: var(--text-sub); font-size: 0.92rem; line-height: 1.65; margin-bottom: 24px; }
 
 .launch-btn {
   display: inline-flex;
@@ -590,7 +809,52 @@ body, html {
     font-size: 1.1rem;
   }
 
-  /* ウェルカム画面 */
+  /* ホーム画面（スマホ Bento 2列タイル） */
+  .welcome-screen.home-screen {
+    padding: 18px 16px calc(32px + env(safe-area-inset-bottom, 0px));
+  }
+  .home-launcher {
+    gap: 14px;
+  }
+  .home-header-text h2 {
+    font-size: 1.45rem;
+  }
+  .home-header-text p {
+    font-size: 0.82rem;
+  }
+  .bento-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+  .bento-card {
+    grid-column: span 1;
+    padding: 16px;
+    border-radius: 18px;
+    min-height: 142px;
+    gap: 12px;
+  }
+  .bento-card:nth-child(1) {
+    grid-column: span 2;
+    min-height: 132px;
+    padding: 18px;
+  }
+  .bento-card-hero .bento-card-title {
+    font-size: 1.05rem;
+  }
+  .bento-card-title {
+    font-size: 0.94rem;
+  }
+  .bento-card-sub {
+    font-size: 0.74rem;
+  }
+  .bento-card-footer {
+    padding-top: 8px;
+  }
+  .bento-open-label {
+    font-size: 0.76rem;
+  }
+
+  /* ウェルカム画面（外部アプリフォールバック用） */
   .welcome-glass {
     margin: 16px;
     padding: 28px 20px;
@@ -716,6 +980,23 @@ body, html {
   /* メニュー展開時の横画面調整 */
   .sidebar {
     padding-left: env(safe-area-inset-left);
+  }
+
+  /* ホーム画面（横画面） */
+  .welcome-screen.home-screen {
+    padding: 12px max(16px, env(safe-area-inset-right)) 20px max(16px, env(safe-area-inset-left));
+  }
+  .bento-grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+  .bento-card,
+  .bento-card:nth-child(1),
+  .bento-card-hero {
+    grid-column: span 1;
+    min-height: 112px;
+    padding: 12px 14px;
+    gap: 8px;
   }
 
   /* ウェルカム画面の余白を詰める */

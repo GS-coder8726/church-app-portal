@@ -138,7 +138,7 @@ async function startFirestoreSync() {
   });
 }
 
-// デフォルトアプリをFirestoreに投入
+// デフォルトアプリをFirestoreに投入（閲覧専用ロック時はメモリ内デフォルトを表示）
 async function seedDefaultApps() {
   try {
     for (const app of defaultApps) {
@@ -149,7 +149,19 @@ async function seedDefaultApps() {
     }
     console.log('デフォルトアプリをFirestoreに投入しました');
   } catch (e) {
-    console.error('デフォルトアプリの投入に失敗:', e);
+    console.warn('Firestore書き込み制限中のため初期アプリ一覧を表示します:', e);
+    apps = [...defaultApps];
+    renderSidebar();
+  }
+}
+
+// 書き込みエラー時のわかりやすい案内メッセージ
+function notifyWriteRestricted(e, actionLabel) {
+  const code = e && e.code ? String(e.code) : '';
+  if (code.includes('permission-denied')) {
+    alert(`セキュリティ保護のため、アプリの${actionLabel}は管理者のみ（Firebaseコンソール）から行えます。`);
+  } else {
+    alert(`アプリの${actionLabel}に失敗しました。時間をおいて再度お試しください。`);
   }
 }
 
@@ -160,6 +172,7 @@ async function addAppToFirestore(appData) {
     return docRef.id;
   } catch (e) {
     console.error('アプリ追加エラー:', e);
+    notifyWriteRestricted(e, '追加');
     return null;
   }
 }
@@ -171,6 +184,7 @@ async function updateAppInFirestore(docId, appData) {
     return true;
   } catch (e) {
     console.error('アプリ更新エラー:', e);
+    notifyWriteRestricted(e, '更新');
     return false;
   }
 }
@@ -182,6 +196,7 @@ async function deleteAppFromFirestore(docId) {
     return true;
   } catch (e) {
     console.error('アプリ削除エラー:', e);
+    notifyWriteRestricted(e, '削除');
     return false;
   }
 }
@@ -228,6 +243,76 @@ function isMobile() {
 }
 
 // --- UI描画 ---
+function getHostBadge(url) {
+  try {
+    const host = new URL(url).hostname;
+    if (host.includes('firebaseapp.com') || host.includes('web.app')) return 'Firebase';
+    if (host.includes('netlify.app')) return 'Netlify';
+    if (host === 'script.google.com') return 'GAS';
+    if (host.includes('github.io')) return 'GitHub Pages';
+    return host.replace(/^www\./, '');
+  } catch (e) {
+    return 'Web App';
+  }
+}
+
+function renderHomeGrid() {
+  const homeGrid = document.getElementById('homeAppGrid');
+  const homeCount = document.getElementById('homeAppCount');
+  if (!homeGrid) return;
+
+  if (homeCount) {
+    homeCount.textContent = apps.length > 0 ? `全${apps.length}アプリ` : 'アプリ未登録';
+  }
+
+  homeGrid.innerHTML = '';
+
+  if (apps.length === 0) {
+    const empty = document.createElement('div');
+    empty.className = 'bento-empty';
+    empty.innerHTML = `
+      <i class="ph-bold ph-squares-four"></i>
+      <p>左の「アプリ追加」からアプリを登録すると、ここにカードが表示されます。</p>
+    `;
+    homeGrid.appendChild(empty);
+    return;
+  }
+
+  apps.forEach((app, idx) => {
+    const iconClass = escapeHTML(app.icon || 'ph-app-window');
+    const hostLabel = escapeHTML(getHostBadge(app.url || ''));
+    const card = document.createElement('button');
+    card.type = 'button';
+    card.className = `bento-card ${idx < 2 ? 'bento-card-hero' : ''}`;
+    card.setAttribute('data-id', app.id);
+
+    card.innerHTML = `
+      <div class="bento-card-top">
+        <div class="bento-icon-box">
+          <i class="ph-bold ${iconClass}"></i>
+        </div>
+        <span class="bento-tag">${hostLabel}</span>
+      </div>
+      <div class="bento-card-body">
+        <div class="bento-card-title">${escapeHTML(app.name)}</div>
+        <div class="bento-card-sub">${hostLabel} で運用中</div>
+      </div>
+      <div class="bento-card-footer">
+        <span class="bento-open-label">アプリを開く <i class="ph-bold ph-arrow-right"></i></span>
+      </div>
+    `;
+
+    card.addEventListener('click', () => {
+      openApp(app);
+      if (isMobile()) {
+        closeMobileSidebar();
+      }
+    });
+
+    homeGrid.appendChild(card);
+  });
+}
+
 function renderSidebar() {
   appList.innerHTML = '';
 
@@ -239,7 +324,7 @@ function renderSidebar() {
     btn.setAttribute('data-id', app.id);
     
     btn.innerHTML = `
-      <div class="app-icon-wrapper" style="--app-color: ${app.color || '#0071e3'};">
+      <div class="app-icon-wrapper">
         <i class="ph-bold ${iconClass}"></i>
       </div>
       <span class="app-nav-name">${escapeHTML(app.name)}</span>
@@ -256,6 +341,8 @@ function renderSidebar() {
 
     appList.appendChild(btn);
   });
+
+  renderHomeGrid();
 }
 
 function isIframeBlocked(url) {
@@ -299,8 +386,8 @@ function openApp(app) {
 
 function showWelcome() {
   activeAppId = null;
-  currentAppTitle.textContent = 'Home';
-  welcomeScreen.style.display = 'flex';
+  currentAppTitle.textContent = 'ホーム';
+  welcomeScreen.style.display = 'block';
   externalAppScreen.style.display = 'none';
   appFrame.style.display = 'none';
   appFrame.src = '';
@@ -316,6 +403,19 @@ function setupEventListeners() {
   
   // サイドバートグル（デスクトップ用）
   toggleSidebarBtn.addEventListener('click', toggleSidebar);
+
+  // ブランドロゴクリックでホームへ戻る
+  const brandContainer = document.querySelector('.brand-container');
+  if (brandContainer) {
+    brandContainer.style.cursor = 'pointer';
+    brandContainer.setAttribute('title', 'ホームに戻る');
+    brandContainer.addEventListener('click', () => {
+      showWelcome();
+      if (isMobile()) {
+        closeMobileSidebar();
+      }
+    });
+  }
 
   // モバイルメニューボタン
   mobileMenuBtn.addEventListener('click', openMobileSidebar);
